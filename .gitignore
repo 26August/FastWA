@@ -13,6 +13,7 @@ fastwa-product-requirements-document-prd.md
 .gradle/
 build/
 app/build/
+dist/
 local.properties
 captures/
 .externalNativeBuild/
