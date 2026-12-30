@@ -5,7 +5,6 @@ Android app for starting a WhatsApp or WhatsApp Business chat without saving the
 The original web prototype and PRD are kept in this repo too:
 
 - `FastWA.html` — single-file web prototype
-- `fastwa-product-requirements-document-prd.md` — product spec
 - `app/` — native Android source
 
 ## Features
