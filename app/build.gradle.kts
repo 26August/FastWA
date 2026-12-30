@@ -19,12 +19,15 @@ android {
         }
     }
 
+    val appVersionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0"
+    val appVersionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
+
     defaultConfig {
         applicationId = "com.fastwa.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "2.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     buildTypes {

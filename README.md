@@ -23,7 +23,9 @@ No third-party runtime dependencies: Android framework and Kotlin stdlib only. `
 
 ## Build
 
-Builds run on GitHub Actions. Push to `main` or run the workflow manually to get a signed APK in the `FastWA-release-apk` artifact. Pushing a tag like `v2.0.0` also attaches the APK to a GitHub Release.
+Builds run on GitHub Actions. Push to `main` builds version `1.0.0` and uploads `FastWA-1.0.0.apk` in the `FastWA-release-apk` artifact.
+
+Manual release: Actions → Android Release → Run workflow, fill `version_name`, `version_code`, and `release_tag` (empty tag = artifact only). Example for the next update: `1.0.1`, `2`, `v1.0.1`. Pushing a tag like `v1.0.1` also builds and attaches the APK to a GitHub Release.
 
 Workflow file: `.github/workflows/android-release.yml`
 
