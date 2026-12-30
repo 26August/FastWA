@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0F1110</color>
+    <color name="wa">#25D366</color>
+    <color name="wa_hover">#1FBA58</color>
+    <color name="primary_text">#071B0E</color>
+    <color name="seg_active_text">#E9FCEF</color>
+
+    <color name="text_primary">#F3F4F6</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_secondary">#D4D4D8</color>
+    <color name="text_light">#F4F4F5</color>
+    <color name="text_zinc_200">#E4E4E7</color>
+    <color name="text_muted">#A1A1AA</color>
+    <color name="text_dim">#71717A</color>
+    <color name="text_faint">#52525B</color>
+    <color name="red_400">#F87171</color>
+    <color name="hairline">#0DFFFFFF</color>
+
+    <color name="ic_launcher_bg">#0F1110</color>
+</resources>

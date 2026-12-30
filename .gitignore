@@ -1,0 +1,25 @@
+# Secrets / signing material — NEVER commit
+keys/
+*.jks
+*.keystore
+*.p12
+*.b64
+keystore-info.txt
+
+# Internal docs — not published
+fastwa-product-requirements-document-prd.md
+
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

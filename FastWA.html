@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FastWA — Quick WhatsApp Chat</title>
+  <meta name="theme-color" content="#0f1110" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            wa: {
+              DEFAULT: '#25D366',
+              hover: '#1fba58',
+              dim: 'rgba(37, 211, 102, 0.12)',
+            },
+            surface: {
+              bg: '#0f1110',
+              card: 'rgba(24, 27, 25, 0.72)',
+              input: 'rgba(15, 17, 16, 0.65)',
+              elevated: 'rgba(32, 36, 34, 0.75)',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Utilitarian Dark Frosted Glass Base */
+    body {
+      background-color: #0f1110;
+      background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.03) 0%, transparent 55%);
+      min-height: 100dvh;
+      color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Subtle frosted card with crisp hairline border */
+    .frost-panel {
+      background: rgba(24, 27, 25, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    /* Clean recessed inputs */
+    .frost-input {
+      background: rgba(13, 15, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .frost-input:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .frost-input:focus-within,
+    .frost-input:focus {
+      border-color: rgba(37, 211, 102, 0.65);
+      background: rgba(13, 15, 14, 0.92);
+      outline: none;
+    }
+
+    /* Compact neutral chips */
+    .frost-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .frost-chip:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .frost-chip:active {
+      transform: scale(0.98);
+    }
+
+    /* Primary action button */
+    .btn-primary {
+      background-color: #25D366;
+      color: #071b0e;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #1fba58;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    /* Segmented control pills */
+    .seg-item {
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .seg-item.active {
+      background: rgba(37, 211, 102, 0.14);
+      border-color: rgba(37, 211, 102, 0.35);
+      color: #e9fcef;
+    }
+
+    .seg-item:not(.active) {
+      background: transparent;
+      border-color: transparent;
+      color: #9ca3af;
+    }
+
+    /* Monetag Native Sponsored Card */
+    .ad-slot {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ad-slot:hover {
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Tabular numbers for crisp phone alignment */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hide scrollbar on horizontal chip rail */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Toast */
+    #toast {
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start sm:justify-center p-4 sm:p-6 antialiased selection:bg-wa/25 selection:text-white">
+
+  <main class="w-full max-w-[400px] flex flex-col gap-3.5 my-auto">
+
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between px-1">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg frost-panel flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-wa" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-[15px] font-semibold tracking-tight text-white">FastWA</h1>
+          <p class="text-[11px] text-zinc-400">Chat without saving contacts</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/[0.03] border border-white/[0.07]">
+        <span class="w-1.5 h-1.5 rounded-full bg-wa"></span>
+        <span class="text-[10px] font-medium text-zinc-400 tracking-wide uppercase">Local</span>
+      </div>
+    </header>
+
+    <!-- Main Form Surface -->
+    <section class="frost-panel rounded-2xl p-4 flex flex-col gap-4">
+
+      <!-- Phone Number Input -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <label for="phoneInput" class="text-[12px] font-medium text-zinc-300">Phone Number</label>
+          <button
+            type="button"
+            id="pasteBtn"
+            class="frost-chip flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-zinc-300 hover:text-white cursor-pointer"
+          >
+            <svg class="w-3 h-3 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Paste
+          </button>
+        </div>
+
+        <div class="flex items-stretch gap-2">
+          <!-- Country Code Select -->
+          <div class="relative shrink-0">
+            <select
+              id="countryCodeSelect"
+              aria-label="Country Code"
+              class="frost-input h-11 rounded-xl pl-2.5 pr-7 text-[13px] font-medium text-zinc-100 tabular-nums appearance-none cursor-pointer"
+            >
+              <option value="62" class="bg-[#141715] text-zinc-100" selected>ID +62</option>
+              <option value="60" class="bg-[#141715] text-zinc-100">MY +60</option>
+              <option value="65" class="bg-[#141715] text-zinc-100">SG +65</option>
+              <option value="673" class="bg-[#141715] text-zinc-100">BN +673</option>
+              <option value="66" class="bg-[#141715] text-zinc-100">TH +66</option>
+              <option value="63" class="bg-[#141715] text-zinc-100">PH +63</option>
+              <option value="84" class="bg-[#141715] text-zinc-100">VN +84</option>
+              <option value="855" class="bg-[#141715] text-zinc-100">KH +855</option>
+              <option value="856" class="bg-[#141715] text-zinc-100">LA +856</option>
+              <option value="95" class="bg-[#141715] text-zinc-100">MM +95</option>
+              <option value="670" class="bg-[#141715] text-zinc-100">TL +670</option>
+              <option value="81" class="bg-[#141715] text-zinc-100">JP +81</option>
+              <option value="82" class="bg-[#141715] text-zinc-100">KR +82</option>
+              <option value="86" class="bg-[#141715] text-zinc-100">CN +86</option>
+              <option value="852" class="bg-[#141715] text-zinc-100">HK +852</option>
+              <option value="886" class="bg-[#141715] text-zinc-100">TW +886</option>
+              <option value="91" class="bg-[#141715] text-zinc-100">IN +91</option>
+              <option value="92" class="bg-[#141715] text-zinc-100">PK +92</option>
+              <option value="880" class="bg-[#141715] text-zinc-100">BD +880</option>
+              <option value="966" class="bg-[#141715] text-zinc-100">SA +966</option>
+              <option value="971" class="bg-[#141715] text-zinc-100">AE +971</option>
+              <option value="974" class="bg-[#141715] text-zinc-100">QA +974</option>
+              <option value="965" class="bg-[#141715] text-zinc-100">KW +965</option>
+              <option value="90" class="bg-[#141715] text-zinc-100">TR +90</option>
+              <option value="20" class="bg-[#141715] text-zinc-100">EG +20</option>
+              <option value="61" class="bg-[#141715] text-zinc-100">AU +61</option>
+              <option value="64" class="bg-[#141715] text-zinc-100">NZ +64</option>
+              <option value="44" class="bg-[#141715] text-zinc-100">GB +44</option>
+              <option value="49" class="bg-[#141715] text-zinc-100">DE +49</option>
+              <option value="31" class="bg-[#141715] text-zinc-100">NL +31</option>
+              <option value="33" class="bg-[#141715] text-zinc-100">FR +33</option>
+              <option value="39" class="bg-[#141715] text-zinc-100">IT +39</option>
+              <option value="34" class="bg-[#141715] text-zinc-100">ES +34</option>
+              <option value="7" class="bg-[#141715] text-zinc-100">RU +7</option>
+              <option value="1" class="bg-[#141715] text-zinc-100">US +1</option>
+              <option value="55" class="bg-[#141715] text-zinc-100">BR +55</option>
+              <option value="manual" class="bg-[#141715] text-zinc-100">Manual</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-zinc-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+
+          <!-- Manual Code Input -->
+          <input
+            type="tel"
+            id="manualCodeInput"
+            placeholder="+.."
+            maxlength="4"
+            class="frost-input hidden w-14 h-11 rounded-xl px-2 text-[13px] font-medium text-zinc-100 text-center tabular-nums placeholder-zinc-500"
+          />
+
+          <!-- Number Input -->
+          <div class="relative flex-1">
+            <input
+              type="tel"
+              id="phoneInput"
+              inputmode="tel"
+              placeholder="812 3456 7890"
+              class="frost-input w-full h-11 rounded-xl pl-3.5 pr-8 text-[14px] font-medium text-white tabular-nums placeholder-zinc-500 tracking-wide"
+            />
+            <button
+              type="button"
+              id="clearPhoneBtn"
+              title="Clear number"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md hover:bg-white/10 flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p id="cleanNotice" class="hidden text-[11px] text-wa/90 pl-0.5">
+          Number automatically formatted for WhatsApp.
+        </p>
+      </div>
+
+      <!-- Optional Message Input -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <label for="messageInput" class="text-[12px] font-medium text-zinc-300">
+            Message <span class="text-zinc-500 font-normal">(optional)</span>
+          </label>
+          <button
+            type="button"
+            id="clearMsgBtn"
+            class="hidden text-[11px] text-zinc-400 hover:text-zinc-200 transition"
+          >
+            Clear
+          </button>
+        </div>
+
+        <textarea
+          id="messageInput"
+          rows="3"
+          placeholder="Write an opening message..."
+          class="frost-input w-full rounded-xl p-3 text-[13px] text-zinc-100 placeholder-zinc-500 resize-none leading-relaxed"
+        ></textarea>
+
+        <!-- Quick Templates -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <button type="button" data-template="Hi, I'd like to ask about..." class="template-chip frost-chip shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium text-zinc-300">
+            Hi, I'd like to ask...
+          </button>
+          <button type="button" data-template="Hello, is this number available?" class="template-chip frost-chip shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium text-zinc-300">
+            Is this available?
+          </button>
+          <button type="button" data-template="Hi, I'm reaching out regarding a delivery/package inquiry." class="template-chip frost-chip shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium text-zinc-300">
+            Delivery info
+          </button>
+        </div>
+      </div>
+
+      <!-- Target App Segmented Control -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-medium text-zinc-300">Send Via</span>
+          <span id="targetHint" class="text-[11px] font-mono text-zinc-500">wa.me</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl frost-input">
+          <button
+            type="button"
+            id="targetWA"
+            class="seg-item active h-9 rounded-lg border text-[12px] font-medium cursor-pointer"
+          >
+            WhatsApp
+          </button>
+          <button
+            type="button"
+            id="targetWAB"
+            class="seg-item h-9 rounded-lg border text-[12px] font-medium cursor-pointer"
+          >
+            WA Business
+          </button>
+        </div>
+      </div>
+
+      <!-- Monetag DirectLink Native Sponsored Card -->
+      <a
+        href="https://uplcm.com/4/12606332"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ad-slot rounded-xl px-3 py-2.5 flex items-center justify-between gap-3 no-underline group"
+      >
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-200 transition" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </div>
+          <div class="min-w-0 flex flex-col gap-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-medium uppercase tracking-wider bg-white/[0.06] border border-white/[0.08] text-zinc-400 leading-none">Ad</span>
+              <span class="text-[10px] text-zinc-500 truncate">Sponsored</span>
+            </div>
+            <p class="text-[12px] font-medium text-zinc-200 truncate">Support FastWA — View Featured Offers</p>
+          </div>
+        </div>
+        <span class="frost-chip shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-zinc-200 group-hover:text-white group-hover:border-white/20">
+          Open
+        </span>
+      </a>
+
+      <!-- Primary Actions -->
+      <div class="flex items-center gap-2 pt-0.5">
+        <button
+          type="button"
+          id="startChatBtn"
+          class="btn-primary flex-1 h-11 rounded-xl text-[13px] font-semibold flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>Start Chat</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="copyLinkBtn"
+          title="Copy Link"
+          aria-label="Copy Link"
+          class="frost-chip h-11 w-11 rounded-xl text-zinc-300 hover:text-white flex items-center justify-center shrink-0 cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Recent History (Max 5) -->
+    <section id="historySection" class="frost-panel rounded-2xl p-3.5 flex flex-col gap-2 hidden">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">History</h2>
+        <button
+          type="button"
+          id="clearHistoryBtn"
+          class="text-[11px] font-medium text-zinc-500 hover:text-red-400 transition cursor-pointer"
+        >
+          Clear all
+        </button>
+      </div>
+
+      <ul id="historyList" class="flex flex-col divide-y divide-white/[0.05]">
+        <!-- Populated automatically by JavaScript -->
+      </ul>
+    </section>
+
+    <footer class="text-center text-[11px] text-zinc-600 pb-2">
+      FastWA • History is only stored locally on this device.
+    </footer>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-3 opacity-0 pointer-events-none z-50 px-3.5 py-2 rounded-lg bg-[#1c201e] border border-white/10 text-[12px] font-medium text-zinc-100 shadow-lg whitespace-nowrap"
+  >
+    <span id="toastText">Notification</span>
+  </div>
+
+  <script>
+    /**
+     * FastWA - Client-side Logic
+     * Lightweight, fast, zero server dependencies.
+     */
+
+    const STORAGE_KEY = 'fastwa_history_v1';
+    const MAX_HISTORY = 5;
+
+    const countryCodeSelect = document.getElementById('countryCodeSelect');
+    const manualCodeInput = document.getElementById('manualCodeInput');
+    const phoneInput = document.getElementById('phoneInput');
+    const clearPhoneBtn = document.getElementById('clearPhoneBtn');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const cleanNotice = document.getElementById('cleanNotice');
+    const messageInput = document.getElementById('messageInput');
+    const clearMsgBtn = document.getElementById('clearMsgBtn');
+    const targetWA = document.getElementById('targetWA');
+    const targetWAB = document.getElementById('targetWAB');
+    const targetHint = document.getElementById('targetHint');
+    const startChatBtn = document.getElementById('startChatBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const historySection = document.getElementById('historySection');
+    const historyList = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+
+    let selectedTarget = 'wa';
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+
+    function normalizePhoneNumber(rawInput) {
+      const raw = (rawInput || '').trim();
+      let hadFormatting = /[^\d]/.test(raw);
+      let digits = raw.replace(/\D/g, '');
+      let detectedCode = null;
+      const knownCodes = [
+        '673', '855', '856', '670', '852', '886', '880', '966', '971', '974', '965',
+        '62', '60', '65', '66', '63', '84', '95', '81', '82', '86', '91', '92', '90',
+        '20', '61', '64', '44', '49', '31', '33', '39', '34', '55', '7', '1'
+      ];
+
+      if (raw.startsWith('+')) {
+        for (const code of knownCodes) {
+          if (digits.startsWith(code)) {
+            detectedCode = code;
+            digits = digits.slice(code.length);
+            break;
+          }
+        }
+      } else if (digits.startsWith('62') && digits.length >= 10) {
+        detectedCode = '62';
+        digits = digits.slice(2);
+        hadFormatting = true;
+      } else if (digits.startsWith('0')) {
+        digits = digits.replace(/^0+/, '');
+        hadFormatting = true;
+      }
+
+      return { digits, detectedCode, hadFormatting };
+    }
+
+    function getActiveCountryCode() {
+      if (countryCodeSelect.value === 'manual') {
+        return manualCodeInput.value.replace(/\D/g, '') || '62';
+      }
+      return countryCodeSelect.value;
+    }
+
+    function buildWhatsAppUrl(fullPhone, message) {
+      const encoded = encodeURIComponent(message.trim());
+      if (selectedTarget === 'wab') {
+        return `https://api.whatsapp.com/send?phone=${fullPhone}${encoded ? `&text=${encoded}` : ''}`;
+      }
+      return `https://wa.me/${fullPhone}${encoded ? `?text=${encoded}` : ''}`;
+    }
+
+    function loadHistory() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToHistory(countryCode, number, message) {
+      const fullPhone = `${countryCode}${number}`;
+      const history = loadHistory().filter(item => item.fullPhone !== fullPhone);
+
+      history.unshift({
+        countryCode,
+        number,
+        fullPhone,
+        previewMsg: message.trim().slice(0, 36),
+        timestamp: Date.now()
+      });
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, MAX_HISTORY)));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = loadHistory();
+      if (history.length === 0) {
+        historySection.classList.add('hidden');
+        historyList.innerHTML = '';
+        return;
+      }
+
+      historySection.classList.remove('hidden');
+      historyList.innerHTML = '';
+
+      history.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 py-2 px-0.5';
+
+        const displayPhone = `+${item.countryCode} ${item.number}`;
+        const subText = item.previewMsg ? item.previewMsg : 'Direct chat';
+
+        li.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-[12px] font-medium text-zinc-200 tabular-nums truncate">${displayPhone}</p>
+            <p class="text-[11px] text-zinc-500 truncate">${subText}</p>
+          </div>
+          <button
+            type="button"
+            class="frost-chip shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium text-zinc-300 hover:text-wa cursor-pointer"
+          >
+            Open
+          </button>
+        `;
+
+        li.querySelector('button').addEventListener('click', () => {
+          const url = buildWhatsAppUrl(item.fullPhone, messageInput.value);
+          window.open(url, '_blank', 'noopener,noreferrer');
+          showToast(`Opening ${displayPhone}`);
+        });
+
+        historyList.appendChild(li);
+      });
+    }
+
+    function copyTextFallback(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        return true;
+      } catch (err) {
+        document.body.removeChild(temp);
+        return false;
+      }
+    }
+
+    // Event Listeners
+    countryCodeSelect.addEventListener('change', () => {
+      if (countryCodeSelect.value === 'manual') {
+        manualCodeInput.classList.remove('hidden');
+        manualCodeInput.focus();
+      } else {
+        manualCodeInput.classList.add('hidden');
+      }
+    });
+
+    phoneInput.addEventListener('input', () => {
+      clearPhoneBtn.classList.toggle('hidden', phoneInput.value.length === 0);
+      cleanNotice.classList.add('hidden');
+    });
+
+    clearPhoneBtn.addEventListener('click', () => {
+      phoneInput.value = '';
+      clearPhoneBtn.classList.add('hidden');
+      cleanNotice.classList.add('hidden');
+      phoneInput.focus();
+    });
+
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          showToast('Clipboard access unavailable');
+          phoneInput.focus();
+          return;
+        }
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) {
+          showToast('Clipboard is empty');
+          return;
+        }
+
+        const { digits, detectedCode, hadFormatting } = normalizePhoneNumber(text);
+        if (!digits) {
+          showToast('No phone number found in clipboard');
+          return;
+        }
+
+        if (detectedCode) {
+          const exists = Array.from(countryCodeSelect.options).some(opt => opt.value === detectedCode);
+          if (exists) {
+            countryCodeSelect.value = detectedCode;
+            manualCodeInput.classList.add('hidden');
+          } else {
+            countryCodeSelect.value = 'manual';
+            manualCodeInput.classList.remove('hidden');
+            manualCodeInput.value = detectedCode;
+          }
+        }
+
+        phoneInput.value = digits;
+        clearPhoneBtn.classList.remove('hidden');
+        if (hadFormatting) {
+          cleanNotice.classList.remove('hidden');
+        }
+        showToast('Number pasted & formatted');
+      } catch (err) {
+        showToast('Paste manually (clipboard permission denied)');
+        phoneInput.focus();
+      }
+    });
+
+    messageInput.addEventListener('input', () => {
+      clearMsgBtn.classList.toggle('hidden', messageInput.value.length === 0);
+    });
+
+    clearMsgBtn.addEventListener('click', () => {
+      messageInput.value = '';
+      clearMsgBtn.classList.add('hidden');
+      messageInput.focus();
+    });
+
+    document.querySelectorAll('.template-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        messageInput.value = chip.dataset.template;
+        clearMsgBtn.classList.remove('hidden');
+        messageInput.focus();
+      });
+    });
+
+    targetWA.addEventListener('click', () => {
+      selectedTarget = 'wa';
+      targetWA.classList.add('active');
+      targetWAB.classList.remove('active');
+      targetHint.textContent = 'wa.me';
+    });
+
+    targetWAB.addEventListener('click', () => {
+      selectedTarget = 'wab';
+      targetWAB.classList.add('active');
+      targetWA.classList.remove('active');
+      targetHint.textContent = 'api.whatsapp.com/send';
+    });
+
+    startChatBtn.addEventListener('click', () => {
+      const { digits } = normalizePhoneNumber(phoneInput.value);
+      if (!digits || digits.length < 6) {
+        showToast('Enter a valid phone number');
+        phoneInput.focus();
+        return;
+      }
+
+      const countryCode = getActiveCountryCode();
+      const fullPhone = `${countryCode}${digits}`;
+      const message = messageInput.value;
+      const url = buildWhatsAppUrl(fullPhone, message);
+
+      saveToHistory(countryCode, digits, message);
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast('Opening WhatsApp...');
+    });
+
+    copyLinkBtn.addEventListener('click', () => {
+      const { digits } = normalizePhoneNumber(phoneInput.value);
+      if (!digits || digits.length < 6) {
+        showToast('Enter a number first to copy link');
+        phoneInput.focus();
+        return;
+      }
+
+      const fullPhone = `${getActiveCountryCode()}${digits}`;
+      const url = buildWhatsAppUrl(fullPhone, messageInput.value);
+
+      if (copyTextFallback(url)) {
+        showToast('WhatsApp link copied');
+      } else {
+        showToast('Failed to copy link');
+      }
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      showToast('History cleared');
+    });
+
+    phoneInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startChatBtn.click();
+      }
+    });
+
+    renderHistory();
+  </script>
+
+  <!-- MONETAG IN-PAGE PUSH SCRIPT (Zone 12606285) -->
+  <script>(function(s){s.dataset.zone='12606285',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+</body>
+</html>

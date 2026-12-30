@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FastWA</string>
+    <string name="app_tagline">Chat without saving contacts</string>
+    <string name="local_badge">Local</string>
+    <string name="label_phone">Phone Number</string>
+    <string name="btn_paste">Paste</string>
+    <string name="phone_hint">812 3456 7890</string>
+    <string name="manual_code_hint">+..</string>
+    <string name="notice_formatted">Number automatically formatted for WhatsApp.</string>
+    <string name="label_message">Message</string>
+    <string name="label_optional">(optional)</string>
+    <string name="message_hint">Write an opening message...</string>
+    <string name="btn_clear">Clear</string>
+    <string name="tpl_ask_short">Hi, I\'d like to ask...</string>
+    <string name="tpl_available_short">Is this available?</string>
+    <string name="tpl_delivery_short">Delivery info</string>
+    <string name="tpl_ask">Hi, I\'d like to ask about...</string>
+    <string name="tpl_available">Hello, is this number available?</string>
+    <string name="tpl_delivery">Hi, I\'m reaching out regarding a delivery/package inquiry.</string>
+    <string name="label_send_via">Send Via</string>
+    <string name="target_wa">WhatsApp</string>
+    <string name="target_wab">WA Business</string>
+    <string name="hint_wa">wa.me</string>
+    <string name="hint_wab">api.whatsapp.com/send</string>
+    <string name="ad_badge">Ad</string>
+    <string name="ad_sponsored">Sponsored</string>
+    <string name="ad_title">Support FastWA — View Featured Offers</string>
+    <string name="ad_open">Open</string>
+    <string name="btn_start_chat">Start Chat</string>
+    <string name="btn_copy_link">Copy Link</string>
+    <string name="btn_open">Open</string>
+    <string name="history_title">History</string>
+    <string name="btn_clear_all">Clear all</string>
+    <string name="footer_note">FastWA • History is only stored locally on this device.</string>
+    <string name="cd_clear_number">Clear number</string>
+    <string name="cd_country_code">Country Code</string>
+    <string name="cd_logo">FastWA logo</string>
+    <string name="cd_paste">Paste</string>
+    <string name="cd_copy_link">Copy Link</string>
+    <string name="cd_ad">Sponsored offer</string>
+</resources>
